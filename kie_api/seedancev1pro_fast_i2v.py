@@ -41,7 +41,7 @@ def run_seedancev1pro_fast_i2v_video(
     _validate_options(resolution, duration)
     images = _validate_image_tensor_batch(images)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     if images.shape[0] > 1:
         _log(log, f"More than 1 image provided ({images.shape[0]}); only the first will be used.")

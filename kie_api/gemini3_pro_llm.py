@@ -93,6 +93,7 @@ def run_gemini3_pro_chat(
     enable_google_search: bool = False,
     response_format_json: str | None = None,
     log: bool = True,
+    api_key: str | None = None,
 ) -> tuple[str, str, str]:
     """Run a Gemini 3 Pro chat completion request.
 
@@ -110,7 +111,7 @@ def run_gemini3_pro_chat(
     if model == "gemini-3-flash" and response_format_payload is not None:
         raise RuntimeError("response_format is not supported for gemini-3-flash.")
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",

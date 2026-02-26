@@ -58,7 +58,7 @@ def run_kling25_i2v_job(
     images = _validate_image_input(image, label="image", required=True)
     tail_images = _validate_image_input(tail_image, label="tail_image", required=False)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     if images.shape[0] > 1:
         _log(log, f"More than 1 image provided ({images.shape[0]}); only the first will be used.")

@@ -69,13 +69,15 @@ def run_seedream45_text_to_image(
     poll_interval_s: float,
     timeout_s: int,
     log: bool,
+    api_key: str | None = None,
+    model: str = "seedream/4.5-text-to-image",
 ) -> torch.Tensor:
     _validate_prompt(prompt, max_length=PROMPT_MAX_LENGTH)
     _validate_options(aspect_ratio, quality)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     payload = {
-        "model": MODEL_NAME,
+        "model": model,
         "input": {
             "prompt": prompt,
             "aspect_ratio": aspect_ratio,

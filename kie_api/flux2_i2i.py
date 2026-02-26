@@ -85,6 +85,7 @@ def run_flux2_i2i(
     poll_interval_s: float = 10.0,
     timeout_s: int = 300,
     log: bool = True,
+    api_key: str | None = None,
 ) -> torch.Tensor:
     """Run Flux 2 Pro/Flex image-to-image job end-to-end."""
     if model not in MODEL_OPTIONS:
@@ -97,7 +98,7 @@ def run_flux2_i2i(
     _validate_prompt_range(prompt)
     images = _validate_images(images)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     total_images = images.shape[0]
     if total_images > MAX_IMAGE_COUNT and log:
         _log(log, f"More than {MAX_IMAGE_COUNT} images provided ({total_images}); only first {MAX_IMAGE_COUNT} used.")

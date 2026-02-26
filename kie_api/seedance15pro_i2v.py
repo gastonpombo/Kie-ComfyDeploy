@@ -139,7 +139,7 @@ def run_seedance15pro_i2v_video(
     _validate_options(aspect_ratio, resolution, duration, fixed_lens, generate_audio)
     images = _validate_image_input(images)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     image_urls = _build_input_urls(api_key, images, log)
 
     if image_urls:

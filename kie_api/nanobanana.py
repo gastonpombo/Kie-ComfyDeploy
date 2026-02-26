@@ -115,12 +115,14 @@ def run_nanobanana_image_job(
     resolution: str = "1K",
     output_format: str = "png",
     log: bool = True,
+    api_key: str | None = None,
     poll_interval_s: float = 10.0,
     timeout_s: int = 300,
     retry_on_fail: bool = True,
     max_retries: int = 2,
     retry_backoff_s: float = 3.0,
     images: torch.Tensor | None = None,
+    model: str = "nano-banana-pro",
 ) -> torch.Tensor:
     """Run a Nano Banana Pro image generation job end-to-end.
 
@@ -149,7 +151,7 @@ def run_nanobanana_image_job(
     for attempt in range(1, attempts + 1):
         start_time = time.time()
         try:
-            api_key = _load_api_key()
+            api_key = _load_api_key(api_key)
 
             image_urls: list[str] = []
             if images is not None:
@@ -177,7 +179,7 @@ def run_nanobanana_image_job(
                         raise
 
             payload = {
-                "model": MODEL_NAME,
+                "model": model,
                 "input": {
                     "prompt": prompt,
                     "aspect_ratio": aspect_ratio,

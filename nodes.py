@@ -1562,6 +1562,199 @@ Outputs:
         return (combined,)
 
 
+
+
+class KIE_NanoBanana_Image:
+    HELP = """
+KIE Nano Banana (Image)
+
+Generate an image using Nano Banana. Optionally provide up to 8 reference images.
+
+Inputs:
+- prompt: Text prompt (required)
+- images: Optional reference images (max 8)
+- aspect_ratio: Output aspect ratio
+- resolution: 1K / 2K / 4K
+- output_format: png / jpg
+- poll_interval_s: Status check interval
+- timeout_s: Max wait time
+- log: Console logging on/off
+
+Outputs:
+- IMAGE: ComfyUI image tensor (BHWC float32 0–1)
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"prompt": ("STRING", {"multiline": True})},
+            "optional": {
+                "images": ("IMAGE",),
+                "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
+                "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
+                "output_format": ("COMBO", {"options": OUTPUT_FORMAT_OPTIONS, "default": "png"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(
+        self,
+        prompt: str,
+        aspect_ratio: str = "auto",
+        resolution: str = "1K",
+        output_format: str = "png",
+        log: bool = True,
+        poll_interval_s: float = 10.0,
+        timeout_s: int = 300,
+        retry_on_fail: bool = True,
+        max_retries: int = 2,
+        retry_backoff_s: float = 3.0,
+        images: torch.Tensor | None = None,
+    ):
+        image_tensor = run_nanobanana_image_job(
+            prompt=prompt,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            output_format=output_format,
+            log=log,
+            poll_interval_s=poll_interval_s,
+            timeout_s=timeout_s,
+            retry_on_fail=retry_on_fail,
+            max_retries=max_retries,
+            retry_backoff_s=retry_backoff_s,
+            images=images,
+        )
+        return (image_tensor,)
+
+
+
+class KIE_NanoBananaEdit_Image:
+    HELP = """
+KIE Nano Banana Edit (Image)
+
+Generate an image using Nano Banana Edit. Optionally provide up to 8 reference images.
+
+Inputs:
+- prompt: Text prompt (required)
+- images: Optional reference images (max 8)
+- aspect_ratio: Output aspect ratio
+- resolution: 1K / 2K / 4K
+- output_format: png / jpg
+- poll_interval_s: Status check interval
+- timeout_s: Max wait time
+- log: Console logging on/off
+
+Outputs:
+- IMAGE: ComfyUI image tensor (BHWC float32 0–1)
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"prompt": ("STRING", {"multiline": True})},
+            "optional": {
+                "images": ("IMAGE",),
+                "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
+                "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
+                "output_format": ("COMBO", {"options": OUTPUT_FORMAT_OPTIONS, "default": "png"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(
+        self,
+        prompt: str,
+        aspect_ratio: str = "auto",
+        resolution: str = "1K",
+        output_format: str = "png",
+        log: bool = True,
+        poll_interval_s: float = 10.0,
+        timeout_s: int = 300,
+        retry_on_fail: bool = True,
+        max_retries: int = 2,
+        retry_backoff_s: float = 3.0,
+        images: torch.Tensor | None = None,
+    ):
+        image_tensor = run_nanobanana_image_job(
+            prompt=prompt,
+            aspect_ratio=aspect_ratio,
+            resolution=resolution,
+            output_format=output_format,
+            log=log,
+            poll_interval_s=poll_interval_s,
+            timeout_s=timeout_s,
+            retry_on_fail=retry_on_fail,
+            max_retries=max_retries,
+            retry_backoff_s=retry_backoff_s,
+            images=images,
+        )
+        return (image_tensor,)
+
+
+
+class KIE_Seedream5Lite_TextToImage:
+    HELP = """
+KIE Seedream 5 Lite Text-To-Image
+
+Generate an image from a prompt (no reference images required).
+
+Inputs:
+- prompt: Text prompt (required)
+- aspect_ratio / resolution / output_format
+- poll_interval_s / timeout_s / log
+
+Outputs:
+- IMAGE: ComfyUI image tensor (BHWC float32 0–1)
+"""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "prompt": ("STRING", {"multiline": True}),
+            },
+            "optional": {
+                "aspect_ratio": ("COMBO", {"options": SEEDREAM_ASPECT_RATIO_OPTIONS, "default": "1:1"}),
+                "quality": ("COMBO", {"options": SEEDREAM_QUALITY_OPTIONS, "default": "basic"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(
+        self,
+        prompt: str,
+        aspect_ratio: str = "1:1",
+        quality: str = "basic",
+        log: bool = True,
+        poll_interval_s: float = 10.0,
+        timeout_s: int = 300,
+    ):
+        image_tensor = run_seedream5lite_text_to_image(
+            prompt=prompt,
+            aspect_ratio=aspect_ratio,
+            quality=quality,
+            poll_interval_s=poll_interval_s,
+            timeout_s=timeout_s,
+            log=log,
+        )
+        return (image_tensor,)
+
+
+
+
 NODE_CLASS_MAPPINGS = {
     "KIE_GetRemainingCredits": KIE_GetRemainingCredits,
     "KIE_NanoBananaPro_Image": KIE_NanoBananaPro_Image,

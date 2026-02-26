@@ -33,12 +33,13 @@ def run_kling26_i2v_video(
     poll_interval_s: float = 10.0,
     timeout_s: int = 2000,
     log: bool = True,
+    api_key: str | None = None,
 ) -> dict:
     _validate_prompt(prompt, max_length=PROMPT_MAX_LENGTH)
     _validate_options(duration, sound)
     images = _validate_image_tensor_batch(images)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     if images.shape[0] > 1:
         _log(log, f"More than 1 image provided ({images.shape[0]}); only the first will be used.")
@@ -92,6 +93,7 @@ def run_kling26_i2v(
     poll_interval_s: float = 10.0,
     timeout_s: int = 2000,
     log: bool = True,
+    api_key: str | None = None,
 ) -> dict:
     """Backward-compatible alias for existing imports."""
     return run_kling26_i2v_video(

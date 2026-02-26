@@ -71,7 +71,7 @@ def run_seedream45_edit(
     _validate_options(aspect_ratio, quality)
     images = _validate_image_tensor_batch(images)
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     total_images = images.shape[0]
     if total_images > MAX_IMAGE_COUNT:

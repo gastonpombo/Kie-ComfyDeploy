@@ -35,7 +35,7 @@ def run_kling26_t2v_video(
     if not isinstance(sound, bool):
         raise RuntimeError("sound must be a boolean value.")
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     payload = {
         "model": MODEL_NAME,
@@ -81,6 +81,7 @@ def run_kling26_t2v(
     poll_interval_s: float = 10.0,
     timeout_s: int = 2000,
     log: bool = True,
+    api_key: str | None = None,
 ) -> dict:
     """Backward-compatible alias for existing imports."""
     return run_kling26_t2v_video(

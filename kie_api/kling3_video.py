@@ -114,7 +114,7 @@ def build_kling3_element(
     if not has_images and not has_video:
         raise _validation_error("Element requires either images or video.")
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     description_text = (description or "").strip()
 
     if has_images:
@@ -200,7 +200,7 @@ def _build_kling3_payload(
     if duration not in DURATION_OPTIONS:
         raise _validation_error("Invalid duration. Use 3-15 seconds.")
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     frame_urls: list[str] = []
 
     if first_frame is not None:
@@ -417,7 +417,7 @@ def run_kling3_video_from_request(
 
     _log(log, "Creating Kling 3.0 video task...")
     start_time = time.time()
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     task_id, create_response_text = _create_task(api_key, payload)
     _log(log, f"createTask response (elapsed={time.time() - start_time:.1f}s): {create_response_text}")
     _log(log, f"Task created with ID {task_id}. Polling for completion...")

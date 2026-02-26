@@ -43,6 +43,7 @@ def run_kling26motion_i2v_video(
     poll_interval_s: float = 10.0,
     timeout_s: int = 2000,
     log: bool = True,
+    api_key: str | None = None,
 ) -> Any:
     # Validate prompt length and required inputs.
     _validate_prompt(prompt, max_length=PROMPT_MAX_LENGTH)
@@ -51,7 +52,7 @@ def run_kling26motion_i2v_video(
     video = _validate_video_input(video)
 
     # Load the API key once for uploads and task creation.
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
 
     if images.shape[0] > 1:
         _log(log, f"More than 1 image provided ({images.shape[0]}); only the first will be used.")
@@ -122,6 +123,7 @@ def run_kling26motion_i2v(
     poll_interval_s: float = 10.0,
     timeout_s: int = 2000,
     log: bool = True,
+    api_key: str | None = None,
 ) -> Any:
     """Backward-compatible alias for existing imports."""
     return run_kling26motion_i2v_video(

@@ -212,6 +212,7 @@ def run_suno_generate(
     poll_interval_s: float = 30.0,
     timeout_s: int = 1800,
     log: bool = True,
+    api_key: str | None = None,
 ) -> tuple[dict, dict, str, torch.Tensor, torch.Tensor]:
     """Create a Suno music generation task and return two audio outputs + formatted record-info JSON + two cover images."""
     if model not in MODEL_OPTIONS:
@@ -264,7 +265,7 @@ def run_suno_generate(
     if audio_weight is not None:
         payload["audioWeight"] = audio_weight
 
-    api_key = _load_api_key()
+    api_key = _load_api_key(api_key)
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
     try:
