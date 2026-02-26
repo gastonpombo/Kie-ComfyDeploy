@@ -142,14 +142,14 @@ Notes:
 """
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"log": ("BOOLEAN", {"default": True})}}
+        return {"required": {"log": ("BOOLEAN", {"default": True})}, "optional": {"api_key": ("STRING", {"default": ""})}}
 
     RETURN_TYPES = ("STRING", "INT")
     RETURN_NAMES = ("data", "credits_remaining")
     FUNCTION = "get_remaining_credits"
     CATEGORY = "kie/api"
 
-    def get_remaining_credits(self, log: bool):
+    def get_remaining_credits(self, log: bool, api_key: str = ""):
         _log(log, "Requesting remaining credits...")
         api_key = _load_api_key()
         raw_json, credits_remaining = _fetch_remaining_credits(api_key)
@@ -181,6 +181,7 @@ Outputs:
         return {
             "required": {"prompt": ("STRING", {"multiline": True})},
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "images": ("IMAGE",),
                 "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
                 "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
@@ -201,6 +202,7 @@ Outputs:
         resolution: str = "1K",
         output_format: str = "png",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
         retry_on_fail: bool = True,
@@ -213,7 +215,7 @@ Outputs:
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             output_format=output_format,
-            log=log,
+            log=log, api_key=api_key,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
             retry_on_fail=retry_on_fail,
@@ -246,6 +248,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "aspect_ratio": ("COMBO", {"options": SEEDREAM_ASPECT_RATIO_OPTIONS, "default": "1:1"}),
                 "quality": ("COMBO", {"options": SEEDREAM_QUALITY_OPTIONS, "default": "basic"}),
                 "log": ("BOOLEAN", {"default": True}),
@@ -263,6 +266,7 @@ Outputs:
         aspect_ratio: str = "1:1",
         quality: str = "basic",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
     ):
@@ -272,7 +276,7 @@ Outputs:
             quality=quality,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (image_tensor,)
 
@@ -301,6 +305,7 @@ Outputs:
                 "images": ("IMAGE",),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "aspect_ratio": ("COMBO", {"options": SEEDREAM_EDIT_ASPECT_RATIO_OPTIONS, "default": "1:1"}),
                 "quality": ("COMBO", {"options": SEEDREAM_EDIT_QUALITY_OPTIONS, "default": "basic"}),
                 "log": ("BOOLEAN", {"default": True}),
@@ -319,6 +324,7 @@ Outputs:
         aspect_ratio: str = "1:1",
         quality: str = "basic",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
     ):
@@ -329,7 +335,7 @@ Outputs:
             quality=quality,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (image_tensor,)
 
@@ -362,6 +368,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "last_frame": ("IMAGE",),
                 "negative_prompt": ("STRING", {"multiline": True, "default": ""}),
                 "duration": ("COMBO", {"options": KLING25_DURATION_OPTIONS, "default": "5"}),
@@ -384,6 +391,7 @@ Outputs:
         duration: str = "5",
         cfg_scale: float = 0.5,
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 2000,
         retry_on_fail: bool = True,
@@ -404,7 +412,7 @@ Outputs:
                     duration=duration,
                     cfg_scale=cfg_scale,
                     timeout_seconds=timeout_s,
-                    log=log,
+                    log=log, api_key=api_key,
                 )
                 return (video_output,)
             except TransientKieError:
@@ -440,6 +448,7 @@ Outputs:
                 "images": ("IMAGE",),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "duration": ("COMBO", {"options": KLING26_DURATION_OPTIONS, "default": "5"}),
                 "sound": ("BOOLEAN", {"default": False}),
                 "log": ("BOOLEAN", {"default": True}),
@@ -458,6 +467,7 @@ Outputs:
         duration: str = "5",
         sound: bool = False,
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 2000,
         retry_on_fail: bool = True,
@@ -477,7 +487,7 @@ Outputs:
                     sound=sound,
                     poll_interval_s=poll_interval_s,
                     timeout_s=timeout_s,
-                    log=log,
+                    log=log, api_key=api_key,
                 )
                 return (video_output,)
             except TransientKieError:
@@ -512,6 +522,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "sound": ("BOOLEAN", {"default": False}),
                 "aspect_ratio": ("COMBO", {"options": KLING26_T2V_ASPECT_RATIO_OPTIONS, "default": "9:16"}),
                 "duration": ("COMBO", {"options": KLING26_T2V_DURATION_OPTIONS, "default": "5"}),
@@ -531,6 +542,7 @@ Outputs:
         aspect_ratio: str = "9:16",
         duration: str = "5",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 2000,
         retry_on_fail: bool = True,
@@ -550,7 +562,7 @@ Outputs:
                     duration=duration,
                     poll_interval_s=poll_interval_s,
                     timeout_s=timeout_s,
-                    log=log,
+                    log=log, api_key=api_key,
                 )
                 return (video_output,)
             except TransientKieError:
@@ -588,6 +600,7 @@ Outputs:
                 "video": ("VIDEO",),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "character_orientation": (
                     "COMBO",
                     {"options": KLING26MOTION_CHARACTER_ORIENTATION_OPTIONS, "default": "video"},
@@ -610,6 +623,7 @@ Outputs:
         character_orientation: str = "video",
         mode: str = "720p",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 2000,
         retry_on_fail: bool = True,
@@ -630,7 +644,7 @@ Outputs:
                     mode=mode,
                     poll_interval_s=poll_interval_s,
                     timeout_s=timeout_s,
-                    log=log,
+                    log=log, api_key=api_key,
                 )
                 return (video_output,)
             except TransientKieError:
@@ -669,6 +683,7 @@ Outputs:
                 "name": ("STRING", {"default": "element_name"}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "description": ("STRING", {"default": ""}),
                 "images": ("IMAGE",),
                 "video": ("VIDEO",),
@@ -694,7 +709,7 @@ Outputs:
             description=description,
             images=images,
             video=video,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (element_payload, json.dumps(element_payload, indent=2, ensure_ascii=False))
 
@@ -717,6 +732,7 @@ Outputs:
     def INPUT_TYPES(cls):
         return {
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "element_1": ("KIE_ELEMENT",),
                 "element_2": ("KIE_ELEMENT",),
                 "element_3": ("KIE_ELEMENT",),
@@ -812,6 +828,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "shots_text": ("STRING", {"multiline": True, "default": cls.SHOTS_TEXT_PLACEHOLDER}),
                 "first_frame": ("IMAGE",),
                 "last_frame": ("IMAGE",),
@@ -843,6 +860,7 @@ Outputs:
         elements: list[dict] | None = None,
         kling_data: dict | None = None,
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 2000,
     ):
@@ -852,7 +870,7 @@ Outputs:
                 payload=chained_payload,
                 poll_interval_s=poll_interval_s,
                 timeout_s=timeout_s,
-                log=log,
+                log=log, api_key=api_key,
             )
             return (video_output,)
 
@@ -883,7 +901,7 @@ Outputs:
             elements=merged_elements,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (video_output,)
 
@@ -923,6 +941,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "multi_shot_text": ("STRING", {"multiline": True, "default": cls.SHOTS_TEXT_PLACEHOLDER}),
                 "first_frame": ("IMAGE",),
                 "last_frame": ("IMAGE",),
@@ -978,7 +997,7 @@ Outputs:
             first_frame=first_frame,
             last_frame=last_frame,
             elements=merged_elements,
-            log=log,
+            log=log, api_key=api_key,
         )
         payload_input = payload.get("input", {})
         image_urls = payload_input.get("image_urls") or []
@@ -1042,6 +1061,7 @@ Outputs:
                 "resolution": ("COMBO", {"options": FLUX2_RESOLUTION_OPTIONS, "default": "1K"}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "log": ("BOOLEAN", {"default": True}),
             },
         }
@@ -1059,6 +1079,7 @@ Outputs:
         aspect_ratio: str = "1:1",
         resolution: str = "1K",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
     ):
@@ -1070,7 +1091,7 @@ Outputs:
             resolution=resolution,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (image_tensor,)
 
@@ -1111,6 +1132,7 @@ Outputs:
                 "role": ("COMBO", {"options": GEMINI3_ROLE_OPTIONS, "default": "user"}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "images": ("IMAGE",),
                 "video": ("VIDEO",),
                 "audio": ("AUDIO",),
@@ -1144,6 +1166,7 @@ Outputs:
         enable_google_search: bool = False,
         response_format_json: str = "",
         log: bool = True,
+        api_key: str = "",
     ):
         content, reasoning, raw_json = run_gemini3_pro_chat(
             model=model,
@@ -1158,7 +1181,7 @@ Outputs:
             reasoning_effort=reasoning_effort,
             enable_google_search=enable_google_search,
             response_format_json=response_format_json,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (content, reasoning, raw_json)
 
@@ -1202,6 +1225,7 @@ Outputs:
                 "model": ("COMBO", {"options": SUNO_MODEL_OPTIONS, "default": "V4_5"}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "negative_tags": ("STRING", {"default": ""}),
                 "vocal_gender": ("COMBO", {"options": ["male", "female"], "default": "male"}),
                 "log": ("BOOLEAN", {"default": True}),
@@ -1224,6 +1248,7 @@ Outputs:
         negative_tags: str = "",
         vocal_gender: str = "male",
         log: bool = True,
+        api_key: str = "",
     ):
         gender_value = "m" if vocal_gender == "male" else "f"
         audio_output_1, audio_output_2, raw_json, image_output_1, image_output_2 = run_suno_generate(
@@ -1235,7 +1260,7 @@ Outputs:
             title=title,
             negative_tags=negative_tags,
             vocal_gender=gender_value,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (audio_output_1, audio_output_2, raw_json, image_output_1, image_output_2)
 
@@ -1280,6 +1305,7 @@ Outputs:
                 "model": ("COMBO", {"options": SUNO_MODEL_OPTIONS, "default": "V4_5"}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "negative_tags": ("STRING", {"default": ""}),
                 "vocal_gender": ("COMBO", {"options": ["male", "female"], "default": "male"}),
                 "style_weight": ("FLOAT", {"default": 0.65, "min": 0.0, "max": 1.0, "step": 0.01}),
@@ -1308,6 +1334,7 @@ Outputs:
         weirdness_constraint: float = 0.65,
         audio_weight: float = 0.65,
         log: bool = True,
+        api_key: str = "",
     ):
         gender_value = "m" if vocal_gender == "male" else "f"
         audio_output_1, audio_output_2, raw_json, image_output_1, image_output_2 = run_suno_generate(
@@ -1322,7 +1349,7 @@ Outputs:
             style_weight=style_weight,
             weirdness_constraint=weirdness_constraint,
             audio_weight=audio_weight,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (audio_output_1, audio_output_2, raw_json, image_output_1, image_output_2)
 
@@ -1353,6 +1380,7 @@ Outputs:
                 "image": ("IMAGE",),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "grid": ("COMBO", {"options": ["2x2", "2x3", "3x3"], "default": "2x2"}),
                 "outer_crop_px": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 1}),
                 "gutter_px": ("INT", {"default": 0, "min": 0, "max": 8192, "step": 1}),
@@ -1384,7 +1412,7 @@ Outputs:
             gutter_px=gutter_px,
             order=order,
             process_batch=process_batch,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (tile_batch,)
 
@@ -1414,6 +1442,7 @@ Outputs:
                 "json_text": ("STRING", {"forceInput": True}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "default_prompt": ("STRING", {"default": ""}),
                 "max_items": ("INT", {"default": 9, "min": 1, "max": 9}),
                 "strict": ("BOOLEAN", {"default": False}),
@@ -1588,6 +1617,7 @@ Outputs:
         return {
             "required": {"prompt": ("STRING", {"multiline": True})},
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "images": ("IMAGE",),
                 "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
                 "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
@@ -1608,6 +1638,7 @@ Outputs:
         resolution: str = "1K",
         output_format: str = "png",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
         retry_on_fail: bool = True,
@@ -1620,7 +1651,7 @@ Outputs:
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             output_format=output_format,
-            log=log,
+            log=log, api_key=api_key,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
             retry_on_fail=retry_on_fail,
@@ -1656,6 +1687,7 @@ Outputs:
         return {
             "required": {"prompt": ("STRING", {"multiline": True})},
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "images": ("IMAGE",),
                 "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
                 "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
@@ -1676,6 +1708,7 @@ Outputs:
         resolution: str = "1K",
         output_format: str = "png",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
         retry_on_fail: bool = True,
@@ -1688,7 +1721,7 @@ Outputs:
             aspect_ratio=aspect_ratio,
             resolution=resolution,
             output_format=output_format,
-            log=log,
+            log=log, api_key=api_key,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
             retry_on_fail=retry_on_fail,
@@ -1722,6 +1755,7 @@ Outputs:
                 "prompt": ("STRING", {"multiline": True}),
             },
             "optional": {
+            "api_key": ("STRING", {"default": ""}),
                 "aspect_ratio": ("COMBO", {"options": SEEDREAM_ASPECT_RATIO_OPTIONS, "default": "1:1"}),
                 "quality": ("COMBO", {"options": SEEDREAM_QUALITY_OPTIONS, "default": "basic"}),
                 "log": ("BOOLEAN", {"default": True}),
@@ -1739,6 +1773,7 @@ Outputs:
         aspect_ratio: str = "1:1",
         quality: str = "basic",
         log: bool = True,
+        api_key: str = "",
         poll_interval_s: float = 10.0,
         timeout_s: int = 300,
     ):
@@ -1748,7 +1783,7 @@ Outputs:
             quality=quality,
             poll_interval_s=poll_interval_s,
             timeout_s=timeout_s,
-            log=log,
+            log=log, api_key=api_key,
         )
         return (image_tensor,)
 
@@ -1758,7 +1793,10 @@ Outputs:
 NODE_CLASS_MAPPINGS = {
     "KIE_GetRemainingCredits": KIE_GetRemainingCredits,
     "KIE_NanoBananaPro_Image": KIE_NanoBananaPro_Image,
+    "KIE_NanoBanana_Image": KIE_NanoBanana_Image,
+    "KIE_NanoBananaEdit_Image": KIE_NanoBananaEdit_Image,
     "KIE_Seedream45_TextToImage": KIE_Seedream45_TextToImage,
+    "KIE_Seedream5Lite_TextToImage": KIE_Seedream5Lite_TextToImage,
     "KIE_Seedream45_Edit": KIE_Seedream45_Edit,
     "KIE_SeedanceV1Pro_Fast_I2V": KIE_SeedanceV1Pro_Fast_I2V,
     "KIE_Seedance15Pro_I2V": KIE_Seedance15Pro_I2V,
@@ -1781,7 +1819,10 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "KIE_GetRemainingCredits": "KIE Get Remaining Credits",
     "KIE_NanoBananaPro_Image": "KIE Nano Banana Pro (Image)",
+    "KIE_NanoBanana_Image": "KIE Nano Banana (Image)",
+    "KIE_NanoBananaEdit_Image": "KIE Nano Banana Edit (Image)",
     "KIE_Seedream45_TextToImage": "KIE Seedream 4.5 Text-To-Image",
+    "KIE_Seedream5Lite_TextToImage": "KIE Seedream 5 Lite Text-To-Image",
     "KIE_Seedream45_Edit": "KIE Seedream 4.5 Edit",
     "KIE_SeedanceV1Pro_Fast_I2V": "KIE Seedance V1 Pro Fast (I2V)",
     "KIE_Seedance15Pro_I2V": "KIE Seedance 1.5 Pro (I2V/T2V)",
