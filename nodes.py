@@ -66,9 +66,20 @@ from .kie_api.flux2_i2i import (
     RESOLUTION_OPTIONS as FLUX2_RESOLUTION_OPTIONS,
     run_flux2_i2i,
 )
+from .kie_api.claude_llm import (
+    REASONING_EFFORT_OPTIONS as CLAUDE_REASONING_EFFORT_OPTIONS,
+    run_claude_chat,
+)
+from .kie_api.seedance2_i2v import (
+    ASPECT_RATIO_OPTIONS as SEEDANCE2_ASPECT_RATIO_OPTIONS,
+    RESOLUTION_OPTIONS as SEEDANCE2_RESOLUTION_OPTIONS,
+    DURATION_OPTIONS as SEEDANCE2_DURATION_OPTIONS,
+    run_seedance2_video,
+)
 from .kie_api.prompt_lists import parse_prompts_json
 from .kie_api.grid import slice_grid_tensor
 from .kie_api.http import TransientKieError
+from .kie_api.threading_utils import run_parallel_tasks
 
 
 SYSTEM_PROMPT_MARKER = "system prompt below"
@@ -1790,6 +1801,336 @@ Outputs:
 
 
 
+class KIE_ClaudeOpus46_Chat:
+    HELP = """
+KIE Claude Opus 4.6 (Chat)
+
+High-performance reasoning and multimodality. Supports adaptive thinking mode.
+
+Inputs:
+- prompt / messages_json
+- images / video / audio
+- reasoning_effort: low, medium, high, max
+- include_thoughts: Include reasoning in output
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "prompt": ("STRING", {"multiline": True, "default": ""}),
+                "include_thoughts": ("BOOLEAN", {"default": True}),
+                "reasoning_effort": ("COMBO", {"options": CLAUDE_REASONING_EFFORT_OPTIONS, "default": "high"}),
+                "stream": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "messages_json": ("STRING", {"multiline": True, "default": ""}),
+                "role": ("COMBO", {"options": GEMINI3_ROLE_OPTIONS, "default": "user"}),
+                "images": ("IMAGE",),
+                "video": ("VIDEO",),
+                "audio": ("AUDIO",),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING")
+    RETURN_NAMES = ("text", "reasoning", "data")
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, **kwargs):
+        # Flatten kwargs to match run_claude_chat signature
+        return run_claude_chat(model="claude-opus-4-6", **kwargs)
+
+
+class KIE_ClaudeSonnet46_Chat:
+    HELP = """
+KIE Claude Sonnet 4.6 (Chat)
+
+Balanced performance and speed. Supports adaptive thinking mode.
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return KIE_ClaudeOpus46_Chat.INPUT_TYPES()
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING")
+    RETURN_NAMES = ("text", "reasoning", "data")
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, **kwargs):
+        return run_claude_chat(model="claude-sonnet-4-6", **kwargs)
+
+
+class KIE_Seedance2Pro_I2V:
+    HELP = """
+KIE Seedance 2.0 Pro (I2V/T2V)
+
+Advanced image/text-to-video generation.
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "prompt": ("STRING", {"multiline": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "images": ("IMAGE",),
+                "aspect_ratio": ("COMBO", {"options": SEEDANCE2_ASPECT_RATIO_OPTIONS, "default": "16:9"}),
+                "resolution": ("COMBO", {"options": SEEDANCE2_RESOLUTION_OPTIONS, "default": "720p"}),
+                "duration": ("COMBO", {"options": SEEDANCE2_DURATION_OPTIONS, "default": "8"}),
+                "fixed_lens": ("BOOLEAN", {"default": False}),
+                "generate_audio": ("BOOLEAN", {"default": False}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("VIDEO",)
+    RETURN_NAMES = ("video",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, **kwargs):
+        return (run_seedance2_video(model="bytedance/seedance-2", poll_interval_s=10.0, timeout_s=1000, **kwargs),)
+
+
+class KIE_Seedance2Fast_I2V:
+    HELP = """
+KIE Seedance 2.0 Fast (I2V/T2V)
+
+Fast image/text-to-video generation.
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return KIE_Seedance2Pro_I2V.INPUT_TYPES()
+
+    RETURN_TYPES = ("VIDEO",)
+    RETURN_NAMES = ("video",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, **kwargs):
+        return (run_seedance2_video(model="bytedance/seedance-2-fast", poll_interval_s=10.0, timeout_s=1000, **kwargs),)
+
+
+class KIE_NanoBanana2_Image:
+    HELP = """
+KIE Nano Banana 2 (Image)
+Based on Google Gemini 3.1 Flash architecture. 
+Faster generation, improved subject consistency, and superior instruction following.
+"""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "prompt": ("STRING", {"multiline": True}),
+                "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
+                "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
+                "output_format": ("COMBO", {"options": OUTPUT_FORMAT_OPTIONS, "default": "png"}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "images": ("IMAGE",),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, **kwargs):
+        return (run_nanobanana_image_job(model="nano-banana-2", **kwargs),)
+
+
+# --- EXPERIMENTAL PARALLEL NODES ---
+
+class KIE_Experimental_Parallel_NanoBanana:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ("COMBO", {"options": ["nano-banana-pro", "nano-banana-2"], "default": "nano-banana-2"}),
+                "aspect_ratio": ("COMBO", {"options": ASPECT_RATIO_OPTIONS, "default": "auto"}),
+                "resolution": ("COMBO", {"options": RESOLUTION_OPTIONS, "default": "1K"}),
+                "prompt_1": ("STRING", {"multiline": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "prompt_2": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_3": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_4": ("STRING", {"multiline": True, "default": ""}),
+                "image_1": ("IMAGE",),
+                "image_2": ("IMAGE",),
+                "image_3": ("IMAGE",),
+                "image_4": ("IMAGE",),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("batch",)
+    FUNCTION = "generate"
+    CATEGORY = "kie/experimental"
+
+    def generate(self, model, aspect_ratio, resolution, prompt_1, **kwargs):
+        log = kwargs.get("log", True)
+        api_key = kwargs.get("api_key", "")
+        
+        prompts = [prompt_1]
+        for i in range(2, 5):
+            p = kwargs.get(f"prompt_{i}", "")
+            if p.strip():
+                prompts.append(p)
+        
+        tasks = []
+        for i, p in enumerate(prompts):
+            img = kwargs.get(f"image_{i+1}")
+            task_kwargs = {
+                "prompt": p,
+                "model": model,
+                "aspect_ratio": aspect_ratio,
+                "resolution": resolution,
+                "images": img,
+                "api_key": api_key,
+                "log": log,
+            }
+            tasks.append((run_nanobanana_image_job, task_kwargs))
+        
+        if log:
+            _log(log, f"Triggering {len(tasks)} parallel Nano Banana tasks...")
+        
+        results = run_parallel_tasks(tasks)
+        
+        # Batch images (stack tensors)
+        if results:
+            return (torch.cat(results, dim=0),)
+        return (None,)
+
+
+class KIE_Experimental_Parallel_Gemini:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ("COMBO", {"options": GEMINI3_MODEL_OPTIONS, "default": "gemini-3-pro"}),
+                "prompt_1": ("STRING", {"multiline": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "prompt_2": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_3": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_4": ("STRING", {"multiline": True, "default": ""}),
+                "reasoning_effort": ("COMBO", {"options": GEMINI3_REASONING_EFFORT_OPTIONS, "default": "high"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("text_1", "text_2", "text_3", "text_4")
+    FUNCTION = "generate"
+    CATEGORY = "kie/experimental"
+
+    def generate(self, model, prompt_1, **kwargs):
+        log = kwargs.get("log", True)
+        api_key = kwargs.get("api_key", "")
+        effort = kwargs.get("reasoning_effort", "high")
+        
+        prompts = [prompt_1]
+        for i in range(2, 5):
+            p = kwargs.get(f"prompt_{i}", "")
+            prompts.append(p) # Keep empty strings to maintain index
+            
+        tasks = []
+        active_indices = []
+        for i, p in enumerate(prompts):
+            if p.strip():
+                task_kwargs = {
+                    "model": model,
+                    "prompt": p,
+                    "api_key": api_key,
+                    "reasoning_effort": effort,
+                    "log": log,
+                    "stream": True,
+                }
+                tasks.append((run_gemini3_pro_chat, task_kwargs))
+                active_indices.append(i)
+        
+        if log:
+            _log(log, f"Triggering {len(tasks)} parallel Gemini tasks...")
+            
+        results = run_parallel_tasks(tasks)
+        
+        final_outputs = [""] * 4
+        for i, res in enumerate(results):
+            # res is (content, reasoning, data)
+            final_outputs[active_indices[i]] = res[0]
+            
+        return tuple(final_outputs)
+
+
+class KIE_Experimental_Parallel_Claude:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ("COMBO", {"options": ["claude-opus-4-6", "claude-sonnet-4-6"], "default": "claude-opus-4-6"}),
+                "prompt_1": ("STRING", {"multiline": True}),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": ""}),
+                "prompt_2": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_3": ("STRING", {"multiline": True, "default": ""}),
+                "prompt_4": ("STRING", {"multiline": True, "default": ""}),
+                "reasoning_effort": ("COMBO", {"options": CLAUDE_REASONING_EFFORT_OPTIONS, "default": "high"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("text_1", "text_2", "text_3", "text_4")
+    FUNCTION = "generate"
+    CATEGORY = "kie/experimental"
+
+    def generate(self, model, prompt_1, **kwargs):
+        log = kwargs.get("log", True)
+        api_key = kwargs.get("api_key", "")
+        effort = kwargs.get("reasoning_effort", "high")
+        
+        prompts = [prompt_1]
+        for i in range(2, 5):
+            p = kwargs.get(f"prompt_{i}", "")
+            prompts.append(p)
+            
+        tasks = []
+        active_indices = []
+        for i, p in enumerate(prompts):
+            if p.strip():
+                task_kwargs = {
+                    "model": model,
+                    "prompt": p,
+                    "api_key": api_key,
+                    "reasoning_effort": effort,
+                    "log": log,
+                }
+                tasks.append((run_claude_chat, task_kwargs))
+                active_indices.append(i)
+        
+        if log:
+            _log(log, f"Triggering {len(tasks)} parallel Claude tasks...")
+            
+        results = run_parallel_tasks(tasks)
+        
+        final_outputs = [""] * 4
+        for i, res in enumerate(results):
+            # res is (content, reasoning, data)
+            final_outputs[active_indices[i]] = res[0]
+            
+        return tuple(final_outputs)
+
+
 NODE_CLASS_MAPPINGS = {
     "KIE_GetRemainingCredits": KIE_GetRemainingCredits,
     "KIE_NanoBananaPro_Image": KIE_NanoBananaPro_Image,
@@ -1810,6 +2151,14 @@ NODE_CLASS_MAPPINGS = {
     "KIE_Kling3_Preflight": KIE_Kling3_Preflight,
     "KIE_Flux2_I2I": KIE_Flux2_I2I,
     "KIE_Gemini3Pro_LLM": KIE_Gemini3Pro_LLM,
+    "KIE_ClaudeOpus46_Chat": KIE_ClaudeOpus46_Chat,
+    "KIE_ClaudeSonnet46_Chat": KIE_ClaudeSonnet46_Chat,
+    "KIE_Seedance2Pro_I2V": KIE_Seedance2Pro_I2V,
+    "KIE_Seedance2Fast_I2V": KIE_Seedance2Fast_I2V,
+    "KIE_NanoBanana2_Image": KIE_NanoBanana2_Image,
+    "KIE_Experimental_Parallel_NanoBanana": KIE_Experimental_Parallel_NanoBanana,
+    "KIE_Experimental_Parallel_Gemini": KIE_Experimental_Parallel_Gemini,
+    "KIE_Experimental_Parallel_Claude": KIE_Experimental_Parallel_Claude,
     "KIE_Suno_Music_Basic": KIE_Suno_Music_Basic,
     "KIE_Suno_Music_Advanced": KIE_Suno_Music_Advanced,
     "KIE_GridSlice": KIE_GridSlice,
@@ -1836,6 +2185,14 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "KIE_Kling3_Preflight": "KIE Kling 3.0 Preflight",
     "KIE_Flux2_I2I": "KIE Flux 2 (Image-to-Image)",
     "KIE_Gemini3Pro_LLM": "KIE Gemini (LLM) [Experimental]",
+    "KIE_ClaudeOpus46_Chat": "KIE Claude Opus 4.6 (Chat)",
+    "KIE_ClaudeSonnet46_Chat": "KIE Claude Sonnet 4.6 (Chat)",
+    "KIE_Seedance2Pro_I2V": "KIE Seedance 2.0 Pro (I2V/T2V)",
+    "KIE_Seedance2Fast_I2V": "KIE Seedance 2.0 Fast (I2V/T2V)",
+    "KIE_NanoBanana2_Image": "KIE Nano Banana 2 (Image)",
+    "KIE_Experimental_Parallel_NanoBanana": "KIE Experimental Parallel Nano Banana",
+    "KIE_Experimental_Parallel_Gemini": "KIE Experimental Parallel Gemini",
+    "KIE_Experimental_Parallel_Claude": "KIE Experimental Parallel Claude",
     "KIE_Suno_Music_Basic": "KIE Suno Music (Basic)",
     "KIE_Suno_Music_Advanced": "KIE Suno Music (Advanced)",
     "KIE_GridSlice": "KIE Grid Slice",
